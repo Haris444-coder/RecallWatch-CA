@@ -424,3 +424,20 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# RecallWatch - Entity Framework generated build tools
+BuildHost-net472/
+BuildHost-netcore/
+
+# RecallWatch - Local environment variables and secrets
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Local.json
+
+# RecallWatch - Local AWS credentials
+.aws/
+
+# RecallWatch - Local database backups
+*.bak
