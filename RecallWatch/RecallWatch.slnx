@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="RecallWatch.Api/RecallWatch.Api.csproj" />
+  <Project Path="RecallWatch.Client/RecallWatch.Client.csproj" />
+</Solution>
