@@ -1,40 +1,45 @@
-// Creates the web application and allows us to configure its services
+using Microsoft.EntityFrameworkCore;
+using RecallWatch.Api.Data;
+
+// Creates the web application and its configuration.
 var builder = WebApplication.CreateBuilder(args);
 
-// Adds controller support so we can create RESTful API endpoints.
-// NewtonsoftJson is used to support partial updates through HTTP PATCH.
+// Registers the database context and connects it to SQL Server.
+// The connection string is retrieved from appsettings.json.
+builder.Services.AddDbContext<RecallWatchDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Registers controllers and Newtonsoft JSON for HTTP PATCH support.
 builder.Services.AddControllers()
     .AddNewtonsoftJson();
 
-// Registers Swagger services to document and test our API endpoints.
+// Registers Swagger for API documentation and endpoint testing.
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Builds the application after registering the required services.
+// Builds the application after registering all required services.
 var app = builder.Build();
 
-// Enables Swagger in the development environment.
-// This allows us to view and test our API endpoints in a browser.
+// Enables Swagger while running in the development environment.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-// Adds authorization middleware to support endpoint access restrictions.
-// Authentication and authorization policies can be configured later.
+// Enables authorization middleware.
 app.UseAuthorization();
 
-// Maps incoming HTTP requests to their corresponding API controllers.
+// Maps HTTP requests to the corresponding API controllers.
 app.MapControllers();
 
-// Creates a health check endpoint to verify that the API is running.
-// This will also be useful when deploying and testing the API on AWS.
+// Provides a health endpoint to verify that the API is running.
 app.MapGet("/health", () => Results.Ok(new
 {
     status = "Healthy",
     application = "RecallWatch CA"
 }));
 
-// Starts the application and listens for incoming HTTP requests.
+// Starts the application.
 app.Run();
