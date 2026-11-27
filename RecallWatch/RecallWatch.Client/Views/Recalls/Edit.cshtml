@@ -1,0 +1,97 @@
+﻿@model RecallWatch.Client.Models.RecallViewModel
+
+@{
+    ViewData["Title"] = "Edit Recall";
+}
+
+<link rel="stylesheet" href="~/css/recalls.css"
+      asp-append-version="true" />
+
+<div class="rw-page">
+
+    <div class="rw-hero">
+        <div>
+            <span class="rw-eyebrow">
+                RECALL #@Model.RecallId
+            </span>
+            <h1>Edit Recall</h1>
+            <p>Replace and update the complete recall information.</p>
+        </div>
+    </div>
+
+    <div class="rw-panel rw-content rw-form-panel">
+
+        <h2>Update Recall Information</h2>
+
+        <form asp-action="Edit"
+              asp-route-id="@Model.RecallId"
+              method="post">
+
+            <input asp-for="RecallId" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="rw-validation"></div>
+
+            <div class="rw-form-group">
+                <label asp-for="ProductId"></label>
+                <input asp-for="ProductId" type="number" min="1" />
+
+                <span asp-validation-for="ProductId"
+                      class="rw-validation"></span>
+            </div>
+
+            <div class="rw-form-group">
+                <label asp-for="Title"></label>
+                <input asp-for="Title" />
+
+                <span asp-validation-for="Title"
+                      class="rw-validation"></span>
+            </div>
+
+            <div class="rw-form-group">
+                <label asp-for="Hazard"></label>
+                <textarea asp-for="Hazard" rows="5"></textarea>
+
+                <span asp-validation-for="Hazard"
+                      class="rw-validation"></span>
+            </div>
+
+            <div class="rw-form-group">
+                <label asp-for="RecallDate"></label>
+                <input asp-for="RecallDate" type="date" />
+
+                <span asp-validation-for="RecallDate"
+                      class="rw-validation"></span>
+            </div>
+
+            <div class="rw-form-group">
+                <label asp-for="SourceUrl"></label>
+                <input asp-for="SourceUrl" />
+
+                <span asp-validation-for="SourceUrl"
+                      class="rw-validation"></span>
+            </div>
+
+            <div class="rw-form-actions">
+
+                <button type="submit"
+                        class="rw-btn rw-primary">
+                    Save Changes
+                </button>
+
+                <a asp-action="Index"
+                   class="rw-btn rw-secondary">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,82 @@
+﻿@model RecallWatch.Client.Models.RecallViewModel
+
+@{
+    ViewData["Title"] = "Delete Recall";
+}
+
+<link rel="stylesheet" href="~/css/recalls.css"
+      asp-append-version="true" />
+
+<div class="rw-page">
+
+    <div class="rw-hero">
+        <div>
+            <span class="rw-eyebrow">
+                RECALL #@Model.RecallId
+            </span>
+
+            <h1>Delete Recall</h1>
+
+            <p>Review the record before confirming removal.</p>
+        </div>
+    </div>
+
+    <div class="rw-panel rw-content rw-form-panel">
+
+        <div class="rw-alert rw-error">
+            <strong>Warning:</strong>
+            This operation permanently removes the recall
+            if no associated retailer notices exist.
+        </div>
+
+        <h2>@Model.Title</h2>
+
+        <div class="rw-details-grid">
+
+            <div>
+                <span>Recall ID</span>
+                <strong>@Model.RecallId</strong>
+            </div>
+
+            <div>
+                <span>Product</span>
+                <strong>@Model.ProductName</strong>
+            </div>
+
+            <div>
+                <span>Last Updated</span>
+                <strong>
+                    @Model.RecallDate?.ToString("MMM dd, yyyy")
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="rw-hazard-box">
+            <h3>Hazard Description</h3>
+            <p>@Model.Hazard</p>
+        </div>
+
+        <form asp-action="Delete"
+              asp-route-id="@Model.RecallId"
+              method="post">
+
+            <div class="rw-form-actions">
+
+                <button type="submit"
+                        class="rw-btn rw-danger">
+                    Confirm Deletion
+                </button>
+
+                <a asp-action="Index"
+                   class="rw-btn rw-secondary">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

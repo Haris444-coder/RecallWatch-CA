@@ -1,0 +1,183 @@
+﻿@model IEnumerable<RecallWatch.Client.Models.RecallViewModel>
+
+@{
+    ViewData["Title"] = "Recall Management";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    bool hasNextPage = ViewBag.HasNextPage ?? false;
+}
+
+<link rel="stylesheet" href="~/css/recalls.css"
+      asp-append-version="true" />
+
+<div class="rw-page">
+
+    <div class="rw-hero">
+        <div>
+            <span class="rw-eyebrow">
+                PRODUCT SAFETY MANAGEMENT
+            </span>
+
+            <h1>Recall Management</h1>
+
+            <p>
+                Monitor and manage Canadian product safety recalls
+                through the RecallWatch REST API.
+            </p>
+        </div>
+
+        <a asp-action="Create" class="rw-btn rw-primary">
+            + Create Recall
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="rw-alert rw-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="rw-alert rw-error">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="rw-stats">
+
+        <div class="rw-stat">
+            <span>Records on this page</span>
+            <strong>@Model.Count()</strong>
+        </div>
+
+        <div class="rw-stat">
+            <span>Current page</span>
+            <strong>@currentPage.ToString("D2")</strong>
+        </div>
+
+        <div class="rw-stat">
+            <span>Original data source</span>
+            <strong>Canada</strong>
+        </div>
+
+    </div>
+
+    <div class="rw-panel">
+
+        <div class="rw-panel-header">
+            <div>
+                <h2>Recall Records</h2>
+                <p>Browse and manage product recall information.</p>
+            </div>
+        </div>
+
+        <div class="rw-table-wrapper">
+            <table class="rw-table">
+                <thead>
+                    <tr>
+                        <th>Recall ID</th>
+                        <th>Recall Information</th>
+                        <th>Product</th>
+                        <th>Last Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var recall in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="rw-id">
+                                    #@recall.RecallId
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong>@recall.Title</strong>
+
+                                <div class="rw-hazard">
+                                    @recall.Hazard
+                                </div>
+                            </td>
+
+                            <td>@recall.ProductName</td>
+
+                            <td>
+                                @recall.RecallDate?.ToString("MMM dd, yyyy")
+                            </td>
+
+                            <td>
+                                <div class="rw-actions">
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@recall.RecallId"
+                                       class="rw-action rw-view">
+                                        Details
+                                    </a>
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@recall.RecallId"
+                                       class="rw-action rw-edit">
+                                        Edit
+                                    </a>
+
+                                    <a asp-action="Patch"
+                                       asp-route-id="@recall.RecallId"
+                                       class="rw-action rw-patch">
+                                        Patch
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@recall.RecallId"
+                                       class="rw-action rw-delete">
+                                        Delete
+                                    </a>
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="rw-empty">
+                                No recall records are available on this page.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="rw-pagination">
+
+            @if (currentPage > 1)
+            {
+                <a asp-action="Index"
+                   asp-route-page="@(currentPage - 1)"
+                   class="rw-btn rw-secondary">
+                    Previous
+                </a>
+            }
+
+            <span>Page @currentPage</span>
+
+            @if (hasNextPage)
+            {
+                <a asp-action="Index"
+                   asp-route-page="@(currentPage + 1)"
+                   class="rw-btn rw-secondary">
+                    Next
+                </a>
+            }
+
+        </div>
+
+    </div>
+
+</div>

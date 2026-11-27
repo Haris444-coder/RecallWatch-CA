@@ -3,6 +3,7 @@ using RecallWatch.Api.Data;
 using RecallWatch.Api.SeedData;
 using RecallWatch.Api.Mapping;
 using RecallWatch.Api.Repositories.Recalls;
+using RecallWatch.Api.Services.Recalls;
 
 // Creates the application and its configuration.
 var builder = WebApplication.CreateBuilder(args);
@@ -30,6 +31,10 @@ builder.Services.AddAutoMapper(
 // Registers the Recall repository for dependency injection.
 builder.Services.AddScoped<
     IRecallRepository, RecallRepository>();
+
+// Registers the Recall business-rule service.
+builder.Services.AddScoped<
+    IRecallService, RecallService>();
 
 // Builds the application.
 var app = builder.Build();

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using RecallWatch.Api.DTOs.Recalls;
 using RecallWatch.Api.Models;
 using RecallWatch.Api.Repositories.Recalls;
+using RecallWatch.Api.Services.Recalls;
 
 namespace RecallWatch.Api.Controllers
 {
@@ -15,15 +16,17 @@ namespace RecallWatch.Api.Controllers
     {
         private readonly IRecallRepository _repository;
         private readonly IMapper _mapper;
+        private readonly IRecallService _service;
 
-        // Receives the repository and AutoMapper through
-        // dependency injection.
+        // Injects the repository, AutoMapper and business-rule service.
         public RecallsController(
             IRecallRepository repository,
-            IMapper mapper)
+            IMapper mapper,
+            IRecallService service)
         {
             _repository = repository;
             _mapper = mapper;
+            _service = service;
         }
 
         // ==================================================
@@ -86,7 +89,7 @@ namespace RecallWatch.Api.Controllers
             Create([FromBody] RecallCreateDto recallDto)
         {
             // Ensures the related product exists.
-            if (!await _repository.ProductExistsAsync(
+            if (!await _service.IsValidProductAsync(
                 recallDto.ProductId))
             {
                 return BadRequest(
@@ -141,7 +144,7 @@ namespace RecallWatch.Api.Controllers
             }
 
             // Validates the product foreign key.
-            if (!await _repository.ProductExistsAsync(
+            if (!await _service.IsValidProductAsync(
                 recallDto.ProductId))
             {
                 return BadRequest(
@@ -209,7 +212,7 @@ namespace RecallWatch.Api.Controllers
             }
 
             // Ensures the updated product ID is valid.
-            if (!await _repository.ProductExistsAsync(
+            if (!await _service.IsValidProductAsync(
                 recallToPatch.ProductId))
             {
                 return BadRequest(
@@ -249,7 +252,7 @@ namespace RecallWatch.Api.Controllers
             }
 
             // Protects existing retailer compliance records.
-            if (await _repository.HasRetailerNoticesAsync(id))
+            if (!await _service.CanDeleteRecallAsync(id))
             {
                 return Conflict(
                     "This recall cannot be deleted because " +

@@ -1,0 +1,105 @@
+﻿@model RecallWatch.Client.Models.RecallViewModel
+
+@{
+    ViewData["Title"] = "Recall Details";
+}
+
+<link rel="stylesheet" href="~/css/recalls.css"
+      asp-append-version="true" />
+
+<div class="rw-page">
+
+    <div class="rw-hero">
+        <div>
+            <span class="rw-eyebrow">
+                RECALL #@Model.RecallId
+            </span>
+            <h1>Recall Details</h1>
+            <p>Review the complete product safety notification.</p>
+        </div>
+
+        <a asp-action="Index" class="rw-btn rw-secondary">
+            Back to Recalls
+        </a>
+    </div>
+
+    <div class="rw-panel rw-content">
+
+        <h2>@Model.Title</h2>
+
+        <div class="rw-details-grid">
+
+            <div>
+                <span>Recall ID</span>
+                <strong>@Model.RecallId</strong>
+            </div>
+
+            <div>
+                <span>Product ID</span>
+                <strong>@Model.ProductId</strong>
+            </div>
+
+            <div>
+                <span>Product Name</span>
+                <strong>@Model.ProductName</strong>
+            </div>
+
+            <div>
+                <span>Last Updated</span>
+                <strong>
+                    @Model.RecallDate?.ToString("MMMM dd, yyyy")
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="rw-hazard-box">
+            <h3>Hazard Description</h3>
+            <p>@Model.Hazard</p>
+        </div>
+
+        <div class="rw-source">
+            <h3>Official Source</h3>
+
+            @if (Uri.TryCreate(Model.SourceUrl,
+                UriKind.Absolute, out var sourceUri)
+                && (sourceUri.Scheme == "https"
+                || sourceUri.Scheme == "http"))
+            {
+                <a href="@Model.SourceUrl"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    View original recall notification
+                </a>
+            }
+            else
+            {
+                <span>@Model.SourceUrl</span>
+            }
+        </div>
+
+        <div class="rw-actions rw-form-actions">
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.RecallId"
+               class="rw-btn rw-primary">
+                Edit Recall
+            </a>
+
+            <a asp-action="Patch"
+               asp-route-id="@Model.RecallId"
+               class="rw-btn rw-secondary">
+                Update Hazard
+            </a>
+
+            <a asp-action="Delete"
+               asp-route-id="@Model.RecallId"
+               class="rw-btn rw-danger">
+                Delete Recall
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
