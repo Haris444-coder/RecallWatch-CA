@@ -1,27 +1,44 @@
 using Microsoft.EntityFrameworkCore;
 using RecallWatch.Api.Data;
+using RecallWatch.Api.SeedData;
 
-// Creates the web application and its configuration.
+// Creates the application and its configuration.
 var builder = WebApplication.CreateBuilder(args);
 
-// Registers the database context and connects it to SQL Server.
-// The connection string is retrieved from appsettings.json.
+// Registers Entity Framework and the SQL Server connection.
 builder.Services.AddDbContext<RecallWatchDbContext>(options =>
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
+        builder.Configuration.GetConnectionString(
+            "DefaultConnection")));
 
-// Registers controllers and Newtonsoft JSON for HTTP PATCH support.
+// Registers API controllers and JSON Patch support.
 builder.Services.AddControllers()
     .AddNewtonsoftJson();
 
-// Registers Swagger for API documentation and endpoint testing.
+// Registers Swagger for API documentation and testing.
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Builds the application after registering all required services.
+// Builds the application.
 var app = builder.Build();
 
-// Enables Swagger while running in the development environment.
+// Runs the database seeder only when explicitly requested.
+if (app.Configuration.GetValue<bool>("SeedData"))
+{
+    using var scope = app.Services.CreateScope();
+
+    var context = scope.ServiceProvider
+        .GetRequiredService<RecallWatchDbContext>();
+
+    await DatabaseSeeder.SeedAsync(
+        context,
+        app.Environment.ContentRootPath);
+
+    // Exits after seeding instead of starting the API.
+    return;
+}
+
+// Enables Swagger in the development environment.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -31,15 +48,15 @@ if (app.Environment.IsDevelopment())
 // Enables authorization middleware.
 app.UseAuthorization();
 
-// Maps HTTP requests to the corresponding API controllers.
+// Registers the REST API controllers.
 app.MapControllers();
 
-// Provides a health endpoint to verify that the API is running.
+// Provides a health endpoint for deployment testing.
 app.MapGet("/health", () => Results.Ok(new
 {
     status = "Healthy",
     application = "RecallWatch CA"
 }));
 
-// Starts the application.
+// Starts the API.
 app.Run();

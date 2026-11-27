@@ -1,0 +1,31 @@
+﻿NoticeId,RecallId,RetailerName,Status,UpdatedAt
+1,1,Maple Basket Grocery (Demo),Received,2026-11-26T19:00:00Z
+2,2,Cedar Pantry Market (Demo),Received,2026-11-26T19:00:00Z
+3,3,Northfield Food Store (Demo),Acknowledged,2026-11-26T19:00:00Z
+4,4,Harbour Fresh Market (Demo),Acknowledged,2026-11-26T19:00:00Z
+5,5,Birch Lane Grocer (Demo),Removed from Shelves,2026-11-26T19:00:00Z
+6,6,Maple Basket Grocery (Demo),Acknowledged,2026-11-26T19:00:00Z
+7,7,Cedar Pantry Market (Demo),Removed from Shelves,2026-11-26T19:00:00Z
+8,8,Northfield Food Store (Demo),Removed from Shelves,2026-11-26T19:00:00Z
+9,9,Harbour Fresh Market (Demo),Closed,2026-11-26T19:00:00Z
+10,10,Birch Lane Grocer (Demo),Acknowledged,2026-11-26T19:00:00Z
+11,11,Maple Basket Grocery (Demo),Closed,2026-11-26T19:00:00Z
+12,12,Cedar Pantry Market (Demo),Removed from Shelves,2026-11-26T19:00:00Z
+13,13,Northfield Food Store (Demo),Received,2026-11-26T19:00:00Z
+14,14,Harbour Fresh Market (Demo),Removed from Shelves,2026-11-26T19:00:00Z
+15,15,Birch Lane Grocer (Demo),Closed,2026-11-26T19:00:00Z
+16,16,Maple Basket Grocery (Demo),Removed from Shelves,2026-11-26T19:00:00Z
+17,17,Cedar Pantry Market (Demo),Acknowledged,2026-11-26T19:00:00Z
+18,18,Northfield Food Store (Demo),Closed,2026-11-26T19:00:00Z
+19,19,Harbour Fresh Market (Demo),Received,2026-11-26T19:00:00Z
+20,20,Birch Lane Grocer (Demo),Removed from Shelves,2026-11-26T19:00:00Z
+21,21,Maple Basket Grocery (Demo),Closed,2026-11-26T19:00:00Z
+22,22,Cedar Pantry Market (Demo),Removed from Shelves,2026-11-26T19:00:00Z
+23,23,Northfield Food Store (Demo),Acknowledged,2026-11-26T19:00:00Z
+24,24,Harbour Fresh Market (Demo),Closed,2026-11-26T19:00:00Z
+25,25,Birch Lane Grocer (Demo),Received,2026-11-26T19:00:00Z
+26,26,Maple Basket Grocery (Demo),Removed from Shelves,2026-11-26T19:00:00Z
+27,27,Cedar Pantry Market (Demo),Closed,2026-11-26T19:00:00Z
+28,28,Northfield Food Store (Demo),Removed from Shelves,2026-11-26T19:00:00Z
+29,29,Harbour Fresh Market (Demo),Acknowledged,2026-11-26T19:00:00Z
+30,30,Birch Lane Grocer (Demo),Closed,2026-11-26T19:00:00Z
