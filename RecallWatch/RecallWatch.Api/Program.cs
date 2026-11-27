@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using RecallWatch.Api.Data;
 using RecallWatch.Api.SeedData;
+using RecallWatch.Api.Mapping;
+using RecallWatch.Api.Repositories.Recalls;
 
 // Creates the application and its configuration.
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +20,16 @@ builder.Services.AddControllers()
 // Registers Swagger for API documentation and testing.
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// Registers AutoMapper and discovers mapping profiles
+// for Products, Recalls and Retailer Notices.
+builder.Services.AddAutoMapper(
+    cfg => { },
+    typeof(RecallProfile).Assembly);
+
+// Registers the Recall repository for dependency injection.
+builder.Services.AddScoped<
+    IRecallRepository, RecallRepository>();
 
 // Builds the application.
 var app = builder.Build();

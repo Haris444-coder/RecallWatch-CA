@@ -1,0 +1,333 @@
+{
+  "info": {
+    "_postman_id": "33010c15-edac-4339-90af-cac1c6892471",
+    "name": "RecallWatch CA - Recalls API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "43731084",
+    "_collection_link": "https://go.postman.co/collection/43731084-33010c15-edac-4339-90af-cac1c6892471?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01 - Get All Recalls",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/recalls?page=1&pageSize=50",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "recalls"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "50"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Get Recall By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/recalls/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "recalls",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Create Recall",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Verifies that the API successfully created a recall.\r",
+              "pm.test(\"Recall created successfully\", function () {\r",
+              "    pm.response.to.have.status(201);\r",
+              "});\r",
+              "\r",
+              "// Automatically stores the newly generated recall ID.\r",
+              "if (pm.response.code === 201) {\r",
+              "    const response = pm.response.json();\r",
+              "\r",
+              "    pm.collectionVariables.set(\r",
+              "        \"testRecallId\",\r",
+              "        response.recallId\r",
+              "    );\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"productId\": 1,\r\n    \"title\": \"TEST - RecallWatch API Demonstration\",\r\n    \"hazard\": \"Simulated contamination for API testing\",\r\n    \"recallDate\": \"2026-11-26T00:00:00\",\r\n    \"sourceUrl\": \"https://example.com/recall-test\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/recalls",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "recalls"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Replace Recall",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"productId\": 2,\r\n    \"title\": \"TEST - Updated Recall Demonstration\",\r\n    \"hazard\": \"Simulated allergen contamination\",\r\n    \"recallDate\": \"2026-11-26T00:00:00\",\r\n    \"sourceUrl\": \"https://example.com/recall-test-updated\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/recalls/{{testRecallId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "recalls",
+            "{{testRecallId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Patch Recall",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json-patch+json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "[\r\n    {\r\n        \"op\": \"replace\",\r\n        \"path\": \"/hazard\",\r\n        \"value\": \"TEST - Updated hazard through JSON Patch\"\r\n    }\r\n]",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/recalls/{{testRecallId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "recalls",
+            "{{testRecallId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Delete Recall",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/recalls/{{testRecallId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "recalls",
+            "{{testRecallId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Verify Deleted Recall",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/recalls/{{testRecallId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "recalls",
+            "{{testRecallId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Invalid Pagination",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/recalls?page=0&pageSize=50",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "recalls"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "pageSize",
+              "value": "50"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09 - Invalid Product ID",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"productId\": 99999,\r\n    \"title\": \"TEST - Invalid Product\",\r\n    \"hazard\": \"Testing input validation\",\r\n    \"recallDate\": \"2026-11-26T00:00:00\",\r\n    \"sourceUrl\": \"https://example.com/test\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/recalls",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "recalls"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10 - Protected Recall Deletion",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/recalls/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "recalls",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "testRecallId",
+      "value": ""
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    }
+  ]
+}
