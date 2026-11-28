@@ -52,11 +52,14 @@
                     Updated Status
                 </label>
 
-                <!-- Provisional values. Confirm with the API. -->
+                <!-- Values match the seed data. Confirm with the API. -->
                 <select id="status" name="status" required>
                     @foreach (var option in new[]
                     {
-                        "Received", "Acknowledged", "Removed"
+                        "Received",
+                        "Acknowledged",
+                        "Removed from Shelves",
+                        "Closed"
                     })
                     {
                         <option value="@option"

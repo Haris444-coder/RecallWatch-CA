@@ -49,11 +49,12 @@
             <div class="rw-form-group">
                 <label asp-for="Status"></label>
 
-                <!-- Provisional values. Confirm with the API. -->
+                <!-- Values match the seed data. Confirm with the API. -->
                 <select asp-for="Status">
                     <option value="Received">Received</option>
                     <option value="Acknowledged">Acknowledged</option>
-                    <option value="Removed">Removed</option>
+                    <option value="Removed from Shelves">Removed from Shelves</option>
+                    <option value="Closed">Closed</option>
                 </select>
 
                 <span asp-validation-for="Status"
