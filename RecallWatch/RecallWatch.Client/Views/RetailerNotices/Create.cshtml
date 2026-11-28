@@ -1,0 +1,87 @@
+﻿@model RecallWatch.Client.Models.RetailerNoticeViewModel
+
+@{
+    ViewData["Title"] = "Create Retailer Notice";
+}
+
+<link rel="stylesheet" href="~/css/recalls.css"
+      asp-append-version="true" />
+
+<div class="rw-page">
+
+    <div class="rw-hero">
+        <div>
+            <span class="rw-eyebrow">NEW RETAILER RESPONSE</span>
+            <h1>Create Retailer Notice</h1>
+            <p>Record a retailer's response to a product recall.</p>
+        </div>
+    </div>
+
+    <div class="rw-panel rw-content rw-form-panel">
+
+        <h2>Notice Information</h2>
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="rw-validation"></div>
+
+            <div class="rw-form-group">
+                <label asp-for="RecallId"></label>
+
+                <input asp-for="RecallId"
+                       type="number" min="1" />
+
+                <small>Enter an existing recall ID.</small>
+
+                <span asp-validation-for="RecallId"
+                      class="rw-validation"></span>
+            </div>
+
+            <div class="rw-form-group">
+                <label asp-for="RetailerName"></label>
+
+                <input asp-for="RetailerName"
+                       placeholder="Enter retailer name" />
+
+                <span asp-validation-for="RetailerName"
+                      class="rw-validation"></span>
+            </div>
+
+            <div class="rw-form-group">
+                <label asp-for="Status"></label>
+
+                <!-- Provisional values. Confirm with the API. -->
+                <select asp-for="Status">
+                    <option value="Received">Received</option>
+                    <option value="Acknowledged">Acknowledged</option>
+                    <option value="Removed">Removed</option>
+                </select>
+
+                <span asp-validation-for="Status"
+                      class="rw-validation"></span>
+            </div>
+
+            <div class="rw-form-actions">
+
+                <button type="submit"
+                        class="rw-btn rw-primary">
+                    Create Notice
+                </button>
+
+                <a asp-action="Index"
+                   class="rw-btn rw-secondary">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

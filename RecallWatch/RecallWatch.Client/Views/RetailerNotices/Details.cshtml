@@ -1,0 +1,86 @@
+﻿@model RecallWatch.Client.Models.RetailerNoticeViewModel
+
+@{
+    ViewData["Title"] = "Retailer Notice Details";
+}
+
+<link rel="stylesheet" href="~/css/recalls.css"
+      asp-append-version="true" />
+
+<div class="rw-page">
+
+    <div class="rw-hero">
+        <div>
+            <span class="rw-eyebrow">
+                NOTICE #@Model.NoticeId
+            </span>
+            <h1>Retailer Notice Details</h1>
+            <p>Review how this retailer responded to a recall.</p>
+        </div>
+
+        <a asp-action="Index" class="rw-btn rw-secondary">
+            Back to Notices
+        </a>
+    </div>
+
+    <div class="rw-panel rw-content">
+
+        <h2>@Model.RetailerName</h2>
+
+        <div class="rw-details-grid">
+
+            <div>
+                <span>Notice ID</span>
+                <strong>@Model.NoticeId</strong>
+            </div>
+
+            <div>
+                <span>Recall ID</span>
+                <strong>
+                    <a asp-controller="Recalls"
+                       asp-action="Details"
+                       asp-route-id="@Model.RecallId">
+                        Recall #@Model.RecallId
+                    </a>
+                </strong>
+            </div>
+
+            <div>
+                <span>Status</span>
+                <strong>@Model.Status</strong>
+            </div>
+
+            <div>
+                <span>Last Updated</span>
+                <strong>
+                    @Model.UpdatedAt.ToString("MMMM dd, yyyy")
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="rw-actions rw-form-actions">
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.NoticeId"
+               class="rw-btn rw-primary">
+                Edit Notice
+            </a>
+
+            <a asp-action="Patch"
+               asp-route-id="@Model.NoticeId"
+               class="rw-btn rw-secondary">
+                Update Status
+            </a>
+
+            <a asp-action="Delete"
+               asp-route-id="@Model.NoticeId"
+               class="rw-btn rw-danger">
+                Delete Notice
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

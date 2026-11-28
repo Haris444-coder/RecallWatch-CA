@@ -1,0 +1,188 @@
+﻿@model IEnumerable<RecallWatch.Client.Models.RetailerNoticeViewModel>
+
+@{
+    ViewData["Title"] = "Retailer Notices";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    bool hasNextPage = ViewBag.HasNextPage ?? false;
+}
+
+<link rel="stylesheet" href="~/css/recalls.css"
+      asp-append-version="true" />
+
+<div class="rw-page">
+
+    <div class="rw-hero">
+        <div>
+            <span class="rw-eyebrow">
+                RETAILER COMPLIANCE
+            </span>
+
+            <h1>Retailer Notices</h1>
+
+            <p>
+                Track how retailers respond to product recalls
+                through the RecallWatch REST API.
+            </p>
+        </div>
+
+        <a asp-action="Create" class="rw-btn rw-primary">
+            + Create Notice
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="rw-alert rw-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="rw-alert rw-error">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="rw-stats">
+
+        <div class="rw-stat">
+            <span>Records on this page</span>
+            <strong>@Model.Count()</strong>
+        </div>
+
+        <div class="rw-stat">
+            <span>Current page</span>
+            <strong>@currentPage.ToString("D2")</strong>
+        </div>
+
+        <div class="rw-stat">
+            <span>Data type</span>
+            <strong>Simulated demo</strong>
+        </div>
+
+    </div>
+
+    <div class="rw-panel">
+
+        <div class="rw-panel-header">
+            <div>
+                <h2>Notice Records</h2>
+                <p>Browse and manage retailer responses to recalls.</p>
+            </div>
+        </div>
+
+        <div class="rw-table-wrapper">
+            <table class="rw-table">
+                <thead>
+                    <tr>
+                        <th>Notice ID</th>
+                        <th>Retailer</th>
+                        <th>Recall ID</th>
+                        <th>Status</th>
+                        <th>Last Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var notice in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="rw-id">
+                                    #@notice.NoticeId
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong>@notice.RetailerName</strong>
+                            </td>
+
+                            <td>
+                                <a asp-controller="Recalls"
+                                   asp-action="Details"
+                                   asp-route-id="@notice.RecallId">
+                                    Recall #@notice.RecallId
+                                </a>
+                            </td>
+
+                            <td>@notice.Status</td>
+
+                            <td>
+                                @notice.UpdatedAt.ToString("MMM dd, yyyy")
+                            </td>
+
+                            <td>
+                                <div class="rw-actions">
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@notice.NoticeId"
+                                       class="rw-action rw-view">
+                                        Details
+                                    </a>
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@notice.NoticeId"
+                                       class="rw-action rw-edit">
+                                        Edit
+                                    </a>
+
+                                    <a asp-action="Patch"
+                                       asp-route-id="@notice.NoticeId"
+                                       class="rw-action rw-patch">
+                                        Status
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@notice.NoticeId"
+                                       class="rw-action rw-delete">
+                                        Delete
+                                    </a>
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="rw-empty">
+                                No retailer notices are available on this page.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="rw-pagination">
+
+            @if (currentPage > 1)
+            {
+                <a asp-action="Index"
+                   asp-route-page="@(currentPage - 1)"
+                   class="rw-btn rw-secondary">
+                    Previous
+                </a>
+            }
+
+            <span>Page @currentPage</span>
+
+            @if (hasNextPage)
+            {
+                <a asp-action="Index"
+                   asp-route-page="@(currentPage + 1)"
+                   class="rw-btn rw-secondary">
+                    Next
+                </a>
+            }
+
+        </div>
+
+    </div>
+
+</div>
