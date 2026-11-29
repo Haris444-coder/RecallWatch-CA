@@ -35,5 +35,10 @@ namespace RecallWatch.Api.Services.Recalls
 
             return !hasNotices;
         }
+
+        public Task<int> GetCountAsync()
+        {
+            return _repository.CountAsync();
+        }
     }
 }

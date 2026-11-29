@@ -1,4 +1,5 @@
 ﻿using RecallWatch.Api.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace RecallWatch.Api.Repositories.Recalls
 {
@@ -29,5 +30,7 @@ namespace RecallWatch.Api.Repositories.Recalls
 
         // Saves pending changes to SQL Server.
         Task<bool> SaveChangesAsync();
+
+        Task<int> CountAsync();
     }
 }

@@ -75,5 +75,10 @@ namespace RecallWatch.Api.Repositories.Recalls
         {
             return await _context.SaveChangesAsync() > 0;
         }
+
+        public async Task<int> CountAsync()
+        {
+            return await _context.Recalls.CountAsync();
+        }
     }
 }
