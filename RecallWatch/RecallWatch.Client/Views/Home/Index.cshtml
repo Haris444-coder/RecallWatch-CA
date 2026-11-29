@@ -20,6 +20,7 @@
 
     <div class="rw-card-grid">
 
+		<!-- Recalls management dashboard card -->
         <div class="rw-panel rw-content rw-card">
             <h2>Recalls</h2>
             <p>Browse and manage product recall records.</p>
@@ -29,6 +30,7 @@
             </a>
         </div>
 
+		<!-- Retailer notices management dashboard card -->
         <div class="rw-panel rw-content rw-card">
             <h2>Retailer Notices</h2>
             <p>Track how retailers respond to recalls.</p>
@@ -38,12 +40,15 @@
             </a>
         </div>
 
-        <!-- Placeholder: works after the Products controller is added. -->
+        <!-- Product management dashboard card -->
         <div class="rw-panel rw-content rw-card">
             <h2>Products</h2>
+
             <p>Manage the products that recalls refer to.</p>
-            <a asp-controller="Products" asp-action="Index"
-               class="rw-btn rw-secondary">
+
+            <a asp-controller="Products"
+               asp-action="Index"
+               class="rw-btn rw-primary">
                 Open Products
             </a>
         </div>
