@@ -1,196 +1,157 @@
 ﻿@model IEnumerable<RecallWatch.Client.Models.ProductViewModel>
 
 @{
-	ViewData["Title"] = "Products";
+    ViewData["Title"] = "Products";
 
-	int currentPage = (int)(ViewBag.CurrentPage ?? 1);
-	int total = (int)(ViewBag.TotalCount ?? 0);
-	bool hasNext = (bool)(ViewBag.HasNextPage ?? false);
+    var currentPage = (int)(ViewBag.CurrentPage ?? 1);
+    var total = (int)(ViewBag.TotalCount ?? 0);
+    var pageSize = 10;
+    var totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+    var from = (total == 0 || (currentPage - 1) * pageSize >= total) ? 0 : (currentPage - 1) * pageSize + 1;
+    var to = Math.Min(currentPage * pageSize, total);
 }
 
-<link rel="stylesheet" href="~/css/products.css"
-	  asp-append-version="true" />
+<link rel="stylesheet" href="~/css/recalls.css"
+      asp-append-version="true" />
 
-<section class="pw-wrap">
+<div class="rw-page">
 
-	<!-- Page header -->
+    <div class="rw-hero">
+        <div>
+            <span class="rw-eyebrow">
+                PRODUCT SAFETY MANAGEMENT
+            </span>
 
-	<header class="pw-hero">
+            <h1>Product Management</h1>
 
-		<div>
-			<small>PRODUCT SAFETY MANAGEMENT</small>
+            <p>
+                Browse and manage products through the
+                RecallWatch REST API.
+            </p>
+        </div>
 
-			<h1>Product Management</h1>
+        <a asp-action="Create" class="rw-btn rw-primary">
+            + Create Product
+        </a>
+    </div>
 
-			<p>
-				Browse and manage products through the
-				RecallWatch REST API.
-			</p>
-		</div>
+    @if (TempData["Success"] != null)
+    {
+        <div class="rw-alert rw-success">
+            @TempData["Success"]
+        </div>
+    }
 
-		<a class="pw-btn"
-		   asp-action="Create">
-			+ Create Product
-		</a>
+    @if (TempData["Error"] != null)
+    {
+        <div class="rw-alert rw-error">
+            @TempData["Error"]
+        </div>
+    }
 
-	</header>
+    <div class="rw-panel">
 
-	<!-- Displays success and error messages -->
+        <div class="rw-panel-header">
+            <div>
+                <h2>Product Records</h2>
+                <p>Manage product information and categories.</p>
+            </div>
+        </div>
 
-	<partial name="_Messages" />
+        <div class="rw-table-wrapper">
+            <table class="rw-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product</th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
 
-	<!-- Dashboard statistics -->
+                <tbody>
 
-	<div class="pw-stats">
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="rw-id">
+                                    #@p.ProductId
+                                </span>
+                            </td>
 
-		<div>
-			<small>Records on this page</small>
-			<strong>@Model.Count()</strong>
-		</div>
+                            <td>
+                                <strong>@p.Name</strong>
+                            </td>
 
-		<div>
-			<small>Current page</small>
-			<strong>@currentPage.ToString("D2")</strong>
-		</div>
+                            <td>@p.Brand</td>
 
-		<div>
-			<small>Total products</small>
-			<strong>@(total > 0 ? total.ToString() : "—")</strong>
-		</div>
+                            <td>@p.Category</td>
 
-	</div>
+                            <td>
+                                <div class="rw-actions">
 
-	<!-- Product records panel -->
+                                    <a asp-action="Details"
+                                       asp-route-id="@p.ProductId"
+                                       class="rw-action rw-view">
+                                        Details
+                                    </a>
 
-	<div class="pw-panel">
+                                    <a asp-action="Edit"
+                                       asp-route-id="@p.ProductId"
+                                       class="rw-action rw-edit">
+                                        Edit
+                                    </a>
 
-		<div class="pw-heading">
+                                    <a asp-action="Patch"
+                                       asp-route-id="@p.ProductId"
+                                       class="rw-action rw-patch">
+                                        Patch
+                                    </a>
 
-			<h2>Product Records</h2>
+                                    <a asp-action="Delete"
+                                       asp-route-id="@p.ProductId"
+                                       class="rw-action rw-delete">
+                                        Delete
+                                    </a>
 
-			<p>Manage product information and categories.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
 
-		</div>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="rw-empty">
+                                No products are available on this page.
+                            </td>
+                        </tr>
+                    }
 
-		<!-- Product records table -->
+                </tbody>
+            </table>
+        </div>
 
-		<div class="table-responsive">
+        <div class="rw-pagination">
+            <span class="rw-page-info">Showing @from–@to of @total products</span>
+            <div class="rw-page-buttons">
+                @if (currentPage > 1)
+                {
+                    <a class="rw-btn rw-secondary"
+                       asp-action="Index"
+                       asp-route-page="@(currentPage - 1)">Previous</a>
+                }
+                @if (currentPage < totalPages)
+                {
+                    <a class="rw-btn rw-secondary"
+                       asp-action="Index"
+                       asp-route-page="@(currentPage + 1)">Next</a>
+                }
+            </div>
+        </div>
 
-			<table class="pw-table">
+    </div>
 
-				<thead>
-
-					<tr>
-						<th>ID</th>
-						<th>Product</th>
-						<th>Brand</th>
-						<th>Category</th>
-						<th>Actions</th>
-					</tr>
-
-				</thead>
-
-				<tbody>
-
-					@foreach (var p in Model)
-					{
-						<tr>
-
-							<td>
-								#@p.ProductId
-							</td>
-
-							<td>
-								<strong>@p.Name</strong>
-							</td>
-
-							<td>
-								@p.Brand
-							</td>
-
-							<td>
-								@p.Category
-							</td>
-
-							<td>
-
-								<!-- Product management actions -->
-
-								<div class="pw-actions">
-
-									<a asp-action="Details"
-									   asp-route-id="@p.ProductId"
-									   class="pw-link">
-										Details
-									</a>
-
-									<a asp-action="Edit"
-									   asp-route-id="@p.ProductId"
-									   class="pw-link pw-edit">
-										Edit
-									</a>
-
-									<a asp-action="Patch"
-									   asp-route-id="@p.ProductId"
-									   class="pw-link pw-patch">
-										Patch
-									</a>
-
-									<a asp-action="Delete"
-									   asp-route-id="@p.ProductId"
-									   class="pw-link pw-delete">
-										Delete
-									</a>
-
-								</div>
-
-							</td>
-
-						</tr>
-					}
-
-					<!-- Displays a message when no products exist -->
-					@if (!Model.Any())
-					{
-						<tr>
-							<td colspan="5">
-								No products found.
-							</td>
-						</tr>
-					}
-
-				</tbody>
-
-			</table>
-
-		</div>
-
-		<!-- Pagination controls -->
-
-		<div class="pw-pagination">
-
-			@if (currentPage > 1)
-			{
-				<a class="pw-btn pw-secondary"
-				   asp-action="Index"
-				   asp-route-page="@(currentPage - 1)">
-					Previous
-				</a>
-			}
-
-			<span>Page @currentPage</span>
-
-			@if (hasNext)
-			{
-				<a class="pw-btn pw-secondary"
-				   asp-action="Index"
-				   asp-route-page="@(currentPage + 1)">
-					Next
-				</a>
-			}
-
-		</div>
-
-	</div>
-
-</section>
+</div>
