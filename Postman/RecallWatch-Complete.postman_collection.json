@@ -1,0 +1,1137 @@
+{
+  "info": {
+    "name": "RecallWatch CA - Complete API Testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run entire collection in order, once, against a test database. Cleanup folder deletes only generated records; if interrupted, inspect generated IDs before restarting. No API key stored."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:7033"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const key = pm.variables.get(\"apiKey\");",
+          "if (key) pm.request.headers.upsert({key: \"x-api-key\", value: key});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "GET all \u2014 page 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?page=1&pageSize=10"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "[\"productId\", \"recallId\", \"noticeId\"].forEach(k => pm.collectionVariables.unset(k));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Paged array\", () => { pm.expect(pm.response.json()).to.be.an(\"array\"); pm.expect(pm.response.json().length).to.be.at.most(10); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST \u2014 create temporary product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"RecallWatch Postman Test Product\",\n  \"brand\": \"Test Brand\",\n  \"category\": \"Food Products\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const id = pm.response.json().productId;",
+                  "    pm.test(\"Created ID captured\", () => pm.expect(id).to.be.a(\"number\").and.above(0));",
+                  "    if (Number.isInteger(id) && id > 0) pm.collectionVariables.set(\"productId\", String(id));",
+                  "    else pm.execution.setNextRequest(null);",
+                  "} else pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET \u2014 temporary product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"productId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"name persisted\", () => pm.expect(pm.response.json().name).to.eql(\"RecallWatch Postman Test Product\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT \u2014 replace product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"RecallWatch Postman Updated Product\",\n  \"brand\": \"Updated Brand\",\n  \"category\": \"Packaged Foods\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"productId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH \u2014 category",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"op\": \"replace\",\n    \"path\": \"/category\",\n    \"value\": \"Frozen Foods\"\n  }\n]"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"productId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET \u2014 verify update",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"productId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"category persisted\", () => pm.expect(pm.response.json().category).to.eql(\"Frozen Foods\"));",
+                  "pm.test(\"name persisted\", () => pm.expect(pm.response.json().name).to.eql(\"RecallWatch Postman Updated Product\"));",
+                  "pm.test(\"brand persisted\", () => pm.expect(pm.response.json().brand).to.eql(\"Updated Brand\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET \u2014 invalid page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?page=0&pageSize=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Recalls",
+      "item": [
+        {
+          "name": "GET all \u2014 page 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/recalls?page=1&pageSize=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Paged array\", () => { pm.expect(pm.response.json()).to.be.an(\"array\"); pm.expect(pm.response.json().length).to.be.at.most(10); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST \u2014 create temporary recall",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/recalls",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{productId}},\n  \"title\": \"RecallWatch Postman Test Recall\",\n  \"hazard\": \"Simulated test hazard\",\n  \"recallDate\": \"2026-01-01\",\n  \"sourceUrl\": \"https://example.com/test-recall\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"productId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const id = pm.response.json().recallId;",
+                  "    pm.test(\"Created ID captured\", () => pm.expect(id).to.be.a(\"number\").and.above(0));",
+                  "    if (Number.isInteger(id) && id > 0) pm.collectionVariables.set(\"recallId\", String(id));",
+                  "    else pm.execution.setNextRequest(null);",
+                  "} else pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET \u2014 temporary recall",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/recalls/{{recallId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"recallId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"title persisted\", () => pm.expect(pm.response.json().title).to.eql(\"RecallWatch Postman Test Recall\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT \u2014 replace recall",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/recalls/{{recallId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{productId}},\n  \"title\": \"RecallWatch Postman Updated Recall\",\n  \"hazard\": \"Updated test hazard\",\n  \"recallDate\": \"2026-01-01\",\n  \"sourceUrl\": \"https://example.com/test-recall\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"productId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }",
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"recallId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH \u2014 hazard",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/recalls/{{recallId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"op\": \"replace\",\n    \"path\": \"/hazard\",\n    \"value\": \"Patched test hazard\"\n  }\n]"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"recallId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET \u2014 verify update",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/recalls/{{recallId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"recallId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"hazard persisted\", () => pm.expect(pm.response.json().hazard).to.eql(\"Patched test hazard\"));",
+                  "pm.test(\"title persisted\", () => pm.expect(pm.response.json().title).to.eql(\"RecallWatch Postman Updated Recall\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST \u2014 invalid product ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/recalls",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 0,\n  \"title\": \"RecallWatch Postman Test Recall\",\n  \"hazard\": \"Simulated test hazard\",\n  \"recallDate\": \"2026-01-01\",\n  \"sourceUrl\": \"https://example.com/test-recall\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Retailer Notices",
+      "item": [
+        {
+          "name": "GET all \u2014 page 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/retailernotices?page=1&pageSize=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Paged array\", () => { pm.expect(pm.response.json()).to.be.an(\"array\"); pm.expect(pm.response.json().length).to.be.at.most(10); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST \u2014 create temporary notice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/retailernotices",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recallId\": {{recallId}},\n  \"retailerName\": \"RecallWatch Postman Test Retailer\",\n  \"status\": \"Received\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"recallId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const id = pm.response.json().noticeId;",
+                  "    pm.test(\"Created ID captured\", () => pm.expect(id).to.be.a(\"number\").and.above(0));",
+                  "    if (Number.isInteger(id) && id > 0) pm.collectionVariables.set(\"noticeId\", String(id));",
+                  "    else pm.execution.setNextRequest(null);",
+                  "} else pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET \u2014 temporary notice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/retailernotices/{{noticeId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"noticeId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"status persisted\", () => pm.expect(pm.response.json().status).to.eql(\"Received\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH \u2014 reject skipped stage",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/retailernotices/{{noticeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"op\": \"replace\",\n    \"path\": \"/status\",\n    \"value\": \"Closed\"\n  }\n]"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"noticeId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT \u2014 reject skipped stage",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/retailernotices/{{noticeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recallId\": {{recallId}},\n  \"retailerName\": \"RecallWatch Postman Test Retailer\",\n  \"status\": \"Closed\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"noticeId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }",
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"recallId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT \u2014 acknowledge notice",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/retailernotices/{{noticeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recallId\": {{recallId}},\n  \"retailerName\": \"RecallWatch Postman Updated Retailer\",\n  \"status\": \"Acknowledged\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"noticeId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }",
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"recallId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH \u2014 remove from shelves",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/retailernotices/{{noticeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"op\": \"replace\",\n    \"path\": \"/status\",\n    \"value\": \"Removed from Shelves\"\n  }\n]"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"noticeId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH \u2014 reject backward stage",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/retailernotices/{{noticeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"op\": \"replace\",\n    \"path\": \"/status\",\n    \"value\": \"Received\"\n  }\n]"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"noticeId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT \u2014 reject backward stage",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/retailernotices/{{noticeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recallId\": {{recallId}},\n  \"retailerName\": \"RecallWatch Postman Test Retailer\",\n  \"status\": \"Received\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"noticeId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }",
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"recallId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET \u2014 verify rejected changes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/retailernotices/{{noticeId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"noticeId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"status persisted\", () => pm.expect(pm.response.json().status).to.eql(\"Removed from Shelves\"));",
+                  "pm.test(\"retailerName persisted\", () => pm.expect(pm.response.json().retailerName).to.eql(\"RecallWatch Postman Updated Retailer\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH \u2014 close notice",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/retailernotices/{{noticeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"op\": \"replace\",\n    \"path\": \"/status\",\n    \"value\": \"Closed\"\n  }\n]"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"noticeId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET \u2014 verify closed",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/retailernotices/{{noticeId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"noticeId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"status persisted\", () => pm.expect(pm.response.json().status).to.eql(\"Closed\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "item": [
+        {
+          "name": "DELETE \u2014 protected product",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"productId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }",
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"recallId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE \u2014 protected recall",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/recalls/{{recallId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"recallId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }",
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"noticeId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE \u2014 temporary retailernotices",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/retailernotices/{{noticeId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"noticeId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET \u2014 verify deleted retailernotices",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/retailernotices/{{noticeId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"noticeId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "if (pm.response.code === 404) pm.collectionVariables.unset(\"noticeId\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE \u2014 temporary recalls",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/recalls/{{recallId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"recallId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET \u2014 verify deleted recalls",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/recalls/{{recallId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"recallId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "if (pm.response.code === 404) pm.collectionVariables.unset(\"recallId\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE \u2014 temporary products",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"productId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET \u2014 verify deleted products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!/^[1-9]\\d*$/.test(pm.collectionVariables.get(\"productId\") || \"\")) { pm.execution.setNextRequest(null); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "if (pm.response.code === 404) pm.collectionVariables.unset(\"productId\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+﻿@model RecallWatch.Client.Models.ProductViewModel
+
+@{
+    ViewData["Title"] = "Create Product";
+}
+
+<link rel="stylesheet" href="~/css/products.css"
+      asp-append-version="true" />
+
+<section class="pw-wrap">
+
+    <!-- Page header -->
+
+    <header class="pw-hero">
+
+        <div>
+            <small>PRODUCT SAFETY MANAGEMENT</small>
+
+            <h1>Create Product</h1>
+
+            <p>Add a new product to the catalogue.</p>
+        </div>
+
+        <a class="pw-btn pw-secondary"
+           asp-action="Index">
+            Back to Products
+        </a>
+
+    </header>
+
+    <!-- Displays success and error messages -->
+
+    <partial name="_Messages" />
+
+    <!-- Product creation form -->
+
+    <div class="pw-panel pw-form">
+
+        <form asp-action="Create"
+              asp-route-id="@Model.ProductId"
+              method="post">
+
+            <!-- Reusable product input fields -->
+
+            <partial name="_Fields" model="Model" />
+
+            <div class="pw-actions">
+
+                <button class="pw-btn"
+                        type="submit">
+                    Save Product
+                </button>
+
+                <a class="pw-btn pw-secondary"
+                   asp-action="Index">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

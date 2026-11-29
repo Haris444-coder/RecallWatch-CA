@@ -358,8 +358,8 @@ namespace RecallWatch.Client.Controllers
 
             if (response.StatusCode == HttpStatusCode.BadRequest)
             {
-                string? message = await response.Content
-                    .ReadFromJsonAsync<string>();
+                string message = await response.Content
+                    .ReadAsStringAsync();
 
                 return string.IsNullOrWhiteSpace(message)
                     ? "Invalid request. Check your input."

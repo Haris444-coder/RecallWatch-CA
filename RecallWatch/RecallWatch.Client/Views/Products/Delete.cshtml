@@ -1,0 +1,85 @@
+﻿@model RecallWatch.Client.Models.ProductViewModel
+
+@{
+    ViewData["Title"] = "Delete Product";
+}
+
+<link rel="stylesheet" href="~/css/products.css"
+      asp-append-version="true" />
+
+<section class="pw-wrap">
+
+    <!-- Page header -->
+
+    <header class="pw-hero">
+
+        <div>
+            <small>PRODUCT SAFETY MANAGEMENT</small>
+
+            <h1>Delete Product</h1>
+
+            <p>Review the product before confirming removal.</p>
+        </div>
+
+        <a class="pw-btn pw-secondary"
+           asp-action="Index">
+            Back to Products
+        </a>
+
+    </header>
+
+    <!-- Displays success and error messages -->
+
+    <partial name="_Messages" />
+
+    <!-- Product deletion panel -->
+
+    <div class="pw-panel pw-form">
+
+        <div class="alert alert-danger">
+            This product can only be deleted if it has
+            no associated recalls.
+        </div>
+
+        <h2>@Model.Name</h2>
+
+        <!-- Existing product information -->
+
+        <dl>
+
+            <dt>Product ID</dt>
+            <dd>@Model.ProductId</dd>
+
+            <dt>Brand</dt>
+            <dd>@Model.Brand</dd>
+
+            <dt>Category</dt>
+            <dd>@Model.Category</dd>
+
+        </dl>
+
+        <!-- Product deletion form -->
+
+        <form asp-action="Delete"
+              asp-route-id="@Model.ProductId"
+              method="post">
+
+            <div class="pw-actions">
+
+                <button type="submit"
+                        class="pw-btn pw-danger">
+                    Confirm Deletion
+                </button>
+
+                <a asp-action="Index"
+                   class="pw-btn pw-secondary">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>

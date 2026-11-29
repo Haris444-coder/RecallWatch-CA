@@ -1,0 +1,196 @@
+﻿@model IEnumerable<RecallWatch.Client.Models.ProductViewModel>
+
+@{
+	ViewData["Title"] = "Products";
+
+	int currentPage = (int)(ViewBag.CurrentPage ?? 1);
+	int total = (int)(ViewBag.TotalCount ?? 0);
+	bool hasNext = (bool)(ViewBag.HasNextPage ?? false);
+}
+
+<link rel="stylesheet" href="~/css/products.css"
+	  asp-append-version="true" />
+
+<section class="pw-wrap">
+
+	<!-- Page header -->
+
+	<header class="pw-hero">
+
+		<div>
+			<small>PRODUCT SAFETY MANAGEMENT</small>
+
+			<h1>Product Management</h1>
+
+			<p>
+				Browse and manage products through the
+				RecallWatch REST API.
+			</p>
+		</div>
+
+		<a class="pw-btn"
+		   asp-action="Create">
+			+ Create Product
+		</a>
+
+	</header>
+
+	<!-- Displays success and error messages -->
+
+	<partial name="_Messages" />
+
+	<!-- Dashboard statistics -->
+
+	<div class="pw-stats">
+
+		<div>
+			<small>Records on this page</small>
+			<strong>@Model.Count()</strong>
+		</div>
+
+		<div>
+			<small>Current page</small>
+			<strong>@currentPage.ToString("D2")</strong>
+		</div>
+
+		<div>
+			<small>Total products</small>
+			<strong>@(total > 0 ? total.ToString() : "—")</strong>
+		</div>
+
+	</div>
+
+	<!-- Product records panel -->
+
+	<div class="pw-panel">
+
+		<div class="pw-heading">
+
+			<h2>Product Records</h2>
+
+			<p>Manage product information and categories.</p>
+
+		</div>
+
+		<!-- Product records table -->
+
+		<div class="table-responsive">
+
+			<table class="pw-table">
+
+				<thead>
+
+					<tr>
+						<th>ID</th>
+						<th>Product</th>
+						<th>Brand</th>
+						<th>Category</th>
+						<th>Actions</th>
+					</tr>
+
+				</thead>
+
+				<tbody>
+
+					@foreach (var p in Model)
+					{
+						<tr>
+
+							<td>
+								#@p.ProductId
+							</td>
+
+							<td>
+								<strong>@p.Name</strong>
+							</td>
+
+							<td>
+								@p.Brand
+							</td>
+
+							<td>
+								@p.Category
+							</td>
+
+							<td>
+
+								<!-- Product management actions -->
+
+								<div class="pw-actions">
+
+									<a asp-action="Details"
+									   asp-route-id="@p.ProductId"
+									   class="pw-link">
+										Details
+									</a>
+
+									<a asp-action="Edit"
+									   asp-route-id="@p.ProductId"
+									   class="pw-link pw-edit">
+										Edit
+									</a>
+
+									<a asp-action="Patch"
+									   asp-route-id="@p.ProductId"
+									   class="pw-link pw-patch">
+										Patch
+									</a>
+
+									<a asp-action="Delete"
+									   asp-route-id="@p.ProductId"
+									   class="pw-link pw-delete">
+										Delete
+									</a>
+
+								</div>
+
+							</td>
+
+						</tr>
+					}
+
+					<!-- Displays a message when no products exist -->
+					@if (!Model.Any())
+					{
+						<tr>
+							<td colspan="5">
+								No products found.
+							</td>
+						</tr>
+					}
+
+				</tbody>
+
+			</table>
+
+		</div>
+
+		<!-- Pagination controls -->
+
+		<div class="pw-pagination">
+
+			@if (currentPage > 1)
+			{
+				<a class="pw-btn pw-secondary"
+				   asp-action="Index"
+				   asp-route-page="@(currentPage - 1)">
+					Previous
+				</a>
+			}
+
+			<span>Page @currentPage</span>
+
+			@if (hasNext)
+			{
+				<a class="pw-btn pw-secondary"
+				   asp-action="Index"
+				   asp-route-page="@(currentPage + 1)">
+					Next
+				</a>
+			}
+
+		</div>
+
+	</div>
+
+</section>

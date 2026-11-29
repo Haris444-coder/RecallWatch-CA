@@ -1,0 +1,21 @@
+﻿<!-- Displays successful API operation messages -->
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success"
+         role="status">
+
+        @success
+
+    </div>
+}
+
+<!-- Displays API and validation error messages -->
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger"
+         role="alert">
+
+        @error
+
+    </div>
+}

@@ -4,6 +4,10 @@ using RecallWatch.Api.SeedData;
 using RecallWatch.Api.Mapping;
 using RecallWatch.Api.Repositories.Recalls;
 using RecallWatch.Api.Services.Recalls;
+using RecallWatch.Api.Repositories.Products;
+using RecallWatch.Api.Services.Products;
+using RecallWatch.Api.Repositories.RetailerNotices;
+using RecallWatch.Api.Services.RetailerNotices;
 
 // Creates the application and its configuration.
 var builder = WebApplication.CreateBuilder(args);
@@ -35,6 +39,22 @@ builder.Services.AddScoped<
 // Registers the Recall business-rule service.
 builder.Services.AddScoped<
     IRecallService, RecallService>();
+
+// Registers the Product repository.
+builder.Services.AddScoped<
+    IProductRepository, ProductRepository>();
+
+// Registers the Product business-rule service.
+builder.Services.AddScoped<
+    IProductService, ProductService>();
+
+// Registers the Retailer Notice repository.
+builder.Services.AddScoped<
+    IRetailerNoticeRepository, RetailerNoticeRepository>();
+
+// Registers the Retailer Notice business-rule service.
+builder.Services.AddScoped<
+    IRetailerNoticeService, RetailerNoticeService>();
 
 // Builds the application.
 var app = builder.Build();

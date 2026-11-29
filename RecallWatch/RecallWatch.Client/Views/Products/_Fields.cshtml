@@ -1,0 +1,55 @@
+﻿@model RecallWatch.Client.Models.ProductViewModel
+
+<!-- Displays model-level validation errors -->
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger">
+</div>
+
+<!-- Product name -->
+
+<div class="mb-3">
+
+    <label asp-for="Name"></label>
+
+    <input asp-for="Name"
+           class="form-control"
+           maxlength="300" />
+
+    <span asp-validation-for="Name"
+          class="text-danger">
+    </span>
+
+</div>
+
+<!-- Product brand -->
+
+<div class="mb-3">
+
+    <label asp-for="Brand"></label>
+
+    <input asp-for="Brand"
+           class="form-control"
+           maxlength="200" />
+
+    <span asp-validation-for="Brand"
+          class="text-danger">
+    </span>
+
+</div>
+
+<!-- Product category -->
+
+<div class="mb-3">
+
+    <label asp-for="Category"></label>
+
+    <input asp-for="Category"
+           class="form-control"
+           maxlength="100" />
+
+    <span asp-validation-for="Category"
+          class="text-danger">
+    </span>
+
+</div>

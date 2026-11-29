@@ -1,0 +1,80 @@
+﻿@model RecallWatch.Client.Models.ProductViewModel
+
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<link rel="stylesheet" href="~/css/products.css"
+      asp-append-version="true" />
+
+<section class="pw-wrap">
+
+    <!-- Page header -->
+
+    <header class="pw-hero">
+
+        <div>
+            <small>PRODUCT SAFETY MANAGEMENT</small>
+
+            <h1>Product Details</h1>
+
+            <p>Review product information.</p>
+        </div>
+
+        <a class="pw-btn pw-secondary"
+           asp-action="Index">
+            Back to Products
+        </a>
+
+    </header>
+
+    <!-- Displays success and error messages -->
+
+    <partial name="_Messages" />
+
+    <!-- Product information panel -->
+
+    <div class="pw-panel pw-form">
+
+        <h2>@Model.Name</h2>
+
+        <dl>
+
+            <dt>Product ID</dt>
+            <dd>@Model.ProductId</dd>
+
+            <dt>Brand</dt>
+            <dd>@Model.Brand</dd>
+
+            <dt>Category</dt>
+            <dd>@Model.Category</dd>
+
+        </dl>
+
+        <!-- Product management actions -->
+
+        <div class="pw-actions">
+
+            <a class="pw-btn"
+               asp-action="Edit"
+               asp-route-id="@Model.ProductId">
+                Edit
+            </a>
+
+            <a class="pw-btn pw-secondary"
+               asp-action="Patch"
+               asp-route-id="@Model.ProductId">
+                Update Category
+            </a>
+
+            <a class="pw-btn pw-danger"
+               asp-action="Delete"
+               asp-route-id="@Model.ProductId">
+                Delete
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
