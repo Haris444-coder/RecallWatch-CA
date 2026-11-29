@@ -1,0 +1,70 @@
+﻿@{
+    ViewData["Title"] = "About RecallWatch CA";
+}
+
+<link rel="stylesheet" href="~/css/recalls.css"
+      asp-append-version="true" />
+
+<div class="rw-page">
+
+    <div class="rw-hero">
+        <div>
+            <span class="rw-eyebrow">ABOUT THIS PROJECT</span>
+            <h1>About RecallWatch CA</h1>
+            <p>
+                RecallWatch CA turns Government of Canada product
+                recall records into a searchable service that
+                retailers and compliance tools can use.
+            </p>
+        </div>
+    </div>
+
+    <div class="rw-panel rw-content">
+
+        <h2>How the website works</h2>
+
+        <div class="rw-details-grid">
+            <div>
+                <span>Dashboard</span>
+                <strong>Start here and open any area.</strong>
+            </div>
+            <div>
+                <span>Recalls</span>
+                <strong>Browse, add, edit, update the hazard, or delete a recall.</strong>
+            </div>
+            <div>
+                <span>Retailer Notices</span>
+                <strong>Track how retailers respond to a recall.</strong>
+            </div>
+            <div>
+                <span>Data</span>
+                <strong>Stored in SQL Server and served by the RecallWatch API.</strong>
+            </div>
+        </div>
+
+        <h2>Data and licence</h2>
+
+        <p>
+            Product and recall records come from the Government of
+            Canada Recalls and Safety Alerts open data, released under the
+            <a href="https://open.canada.ca/en/open-government-licence-canada"
+               target="_blank" rel="noopener noreferrer">
+                Open Government Licence – Canada
+            </a>.
+        </p>
+
+        <p>
+            The retailer notices are simulated demonstration records.
+            They are not actual retailer responses.
+        </p>
+
+        <div class="rw-form-actions">
+            <a asp-controller="Home" asp-action="Index"
+               class="rw-btn rw-primary">
+                Back to Home
+            </a>
+        </div>
+
+    </div>
+
+</div>

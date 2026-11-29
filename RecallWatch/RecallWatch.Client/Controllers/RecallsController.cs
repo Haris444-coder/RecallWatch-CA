@@ -31,30 +31,32 @@ namespace RecallWatch.Client.Controllers
 
             const int pageSize = 10;
 
-            ViewBag.CurrentPage = page;
-            ViewBag.HasNextPage = false;
+            ViewBag.Page = page;
+            ViewBag.PageSize = pageSize;
+            ViewBag.TotalCount = 0;
 
             try
             {
-                // Retrieve records for the current page.
-                var recalls = await _client
-                    .GetFromJsonAsync<List<RecallViewModel>>(
-                        $"{Endpoint}?page={page}&pageSize={pageSize}");
+                using var response = await _client.GetAsync(
+                    $"{Endpoint}?page={page}&pageSize={pageSize}");
 
-                recalls ??= new List<RecallViewModel>();
-
-                // Check whether the next page actually contains records.
-                if (recalls.Count == pageSize)
+                if (!response.IsSuccessStatusCode)
                 {
-                    var nextPage = await _client
-                        .GetFromJsonAsync<List<RecallViewModel>>(
-                            $"{Endpoint}?page={page + 1}&pageSize={pageSize}");
-
-                    ViewBag.HasNextPage =
-                        nextPage != null && nextPage.Count > 0;
+                    TempData["Error"] = await GetErrorAsync(response);
+                    return View(new List<RecallViewModel>());
                 }
 
-                return View(recalls);
+                // Reads the total number of recalls sent by the API.
+                if (response.Headers.TryGetValues("X-Total-Count", out var totalValues) &&
+                    int.TryParse(totalValues.FirstOrDefault(), out var total))
+                {
+                    ViewBag.TotalCount = total;
+                }
+
+                var recalls = await response.Content
+                    .ReadFromJsonAsync<List<RecallViewModel>>();
+
+                return View(recalls ?? new List<RecallViewModel>());
             }
             catch (HttpRequestException)
             {
@@ -105,6 +107,13 @@ namespace RecallWatch.Client.Controllers
         public async Task<IActionResult> Create(
             RecallViewModel model)
         {
+            if (model.RecallDate?.Date > DateTime.Today)
+            {
+                ModelState.AddModelError("RecallDate",
+                    "The recall date cannot be in the future.");
+            }
+
+
             if (!ModelState.IsValid)
                 return View(model);
 
@@ -120,6 +129,7 @@ namespace RecallWatch.Client.Controllers
 
                     return RedirectToAction(nameof(Index));
                 }
+
 
                 ModelState.AddModelError(
                     "", await GetErrorAsync(response));
@@ -160,6 +170,12 @@ namespace RecallWatch.Client.Controllers
         public async Task<IActionResult> Edit(
             int id, RecallViewModel model)
         {
+            if (model.RecallDate?.Date > DateTime.Today)
+            {
+                ModelState.AddModelError("RecallDate",
+                    "The recall date cannot be in the future.");
+            } 
+
             model.RecallId = id;
 
             if (!ModelState.IsValid)

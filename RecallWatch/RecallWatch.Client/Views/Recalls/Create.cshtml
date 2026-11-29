@@ -1,4 +1,7 @@
 ﻿@model RecallWatch.Client.Models.RecallViewModel
+@{
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+}
 
 @{
     ViewData["Title"] = "Create Recall";
@@ -63,8 +66,7 @@
             <div class="rw-form-group">
                 <label asp-for="RecallDate"></label>
 
-                <input asp-for="RecallDate"
-                       type="date" />
+                <input asp-for="RecallDate" type="date" max="@today" />
 
                 <span asp-validation-for="RecallDate"
                       class="rw-validation"></span>

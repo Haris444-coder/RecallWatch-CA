@@ -6,5 +6,8 @@
         Task<bool> IsValidProductAsync(int productId);
 
         Task<bool> CanDeleteRecallAsync(int recallId);
+
+        Task<int> GetCountAsync();
     }
+
 }

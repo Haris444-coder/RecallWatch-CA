@@ -29,3 +29,36 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* Navbar hover effect */
+
+.navbar .nav-link {
+    position: relative;
+    color: #241b24 !important;
+    font-weight: 500;
+    padding: 8px 14px;
+    transition: color .2s ease;
+}
+
+    .navbar .nav-link::after {
+        content: "";
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 2px;
+        height: 2px;
+        background: #C53678;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform .25s ease;
+    }
+
+    .navbar .nav-link:hover,
+    .navbar .nav-link:focus {
+        color: #C53678 !important;
+    }
+
+        .navbar .nav-link:hover::after,
+        .navbar .nav-link:focus::after {
+            transform: scaleX(1);
+        }

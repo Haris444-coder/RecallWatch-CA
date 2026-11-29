@@ -1,8 +1,53 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "RecallWatch CA Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<link rel="stylesheet" href="~/css/recalls.css"
+      asp-append-version="true" />
+
+<div class="rw-page">
+
+    <div class="rw-hero">
+        <div>
+            <span class="rw-eyebrow">PRODUCT SAFETY DASHBOARD</span>
+            <h1>RecallWatch CA</h1>
+            <p>
+                Choose an area to manage product recalls and
+                retailer responses.
+            </p>
+        </div>
+    </div>
+
+    <div class="rw-card-grid">
+
+        <div class="rw-panel rw-content rw-card">
+            <h2>Recalls</h2>
+            <p>Browse and manage product recall records.</p>
+            <a asp-controller="Recalls" asp-action="Index"
+               class="rw-btn rw-primary">
+                Open Recalls
+            </a>
+        </div>
+
+        <div class="rw-panel rw-content rw-card">
+            <h2>Retailer Notices</h2>
+            <p>Track how retailers respond to recalls.</p>
+            <a asp-controller="RetailerNotices" asp-action="Index"
+               class="rw-btn rw-primary">
+                Open Notices
+            </a>
+        </div>
+
+        <!-- Placeholder: works after the Products controller is added. -->
+        <div class="rw-panel rw-content rw-card">
+            <h2>Products</h2>
+            <p>Manage the products that recalls refer to.</p>
+            <a asp-controller="Products" asp-action="Index"
+               class="rw-btn rw-secondary">
+                Open Products
+            </a>
+        </div>
+
+    </div>
+
 </div>

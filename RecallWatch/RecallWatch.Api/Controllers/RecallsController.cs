@@ -55,6 +55,9 @@ namespace RecallWatch.Api.Controllers
             var recallDtos =
                 _mapper.Map<IEnumerable<RecallReadDto>>(recalls);
 
+            var total = await _service.GetCountAsync();
+            Response.Headers.Append("X-Total-Count", total.ToString());
+
             return Ok(recallDtos);
         }
 
