@@ -11,7 +11,7 @@ namespace RecallWatch.Client.Controllers
     {
         private readonly HttpClient _client;
 
-        // Provisional route. Confirm it with the API's controller.
+        // Route must match the API's RetailerNoticesController.
         private const string Endpoint = "api/v1/retailernotices";
 
         public RetailerNoticesController(IHttpClientFactory factory)
@@ -19,7 +19,9 @@ namespace RecallWatch.Client.Controllers
             _client = factory.CreateClient("RecallApi");
         }
 
-        // 1. GET ALL RETAILER NOTICE
+        // ==========================================
+        // 1. GET ALL RETAILER NOTICES
+        // ==========================================
 
         [HttpGet]
         public async Task<IActionResult> Index(int page = 1)
@@ -29,28 +31,31 @@ namespace RecallWatch.Client.Controllers
 
             const int pageSize = 10;
 
-            ViewBag.CurrentPage = page;
-            ViewBag.HasNextPage = false;
+            ViewBag.Page = page;
+            ViewBag.PageSize = pageSize;
+            ViewBag.TotalCount = 0;
 
             try
             {
-                var notices = await _client
-                    .GetFromJsonAsync<List<RetailerNoticeViewModel>>(
-                        $"{Endpoint}?page={page}&pageSize={pageSize}");
+                using var response = await _client.GetAsync(
+                    $"{Endpoint}?page={page}&pageSize={pageSize}");
 
-                notices ??= new List<RetailerNoticeViewModel>();
-
-                if (notices.Count == pageSize)
+                if (!response.IsSuccessStatusCode)
                 {
-                    var nextPage = await _client
-                        .GetFromJsonAsync<List<RetailerNoticeViewModel>>(
-                            $"{Endpoint}?page={page + 1}&pageSize={pageSize}");
-
-                    ViewBag.HasNextPage =
-                        nextPage != null && nextPage.Count > 0;
+                    TempData["Error"] = await GetErrorAsync(response);
+                    return View(new List<RetailerNoticeViewModel>());
                 }
 
-                return View(notices);
+                if (response.Headers.TryGetValues("X-Total-Count", out var totalValues) &&
+                    int.TryParse(totalValues.FirstOrDefault(), out var total))
+                {
+                    ViewBag.TotalCount = total;
+                }
+
+                var notices = await response.Content
+                    .ReadFromJsonAsync<List<RetailerNoticeViewModel>>();
+
+                return View(notices ?? new List<RetailerNoticeViewModel>());
             }
             catch (HttpRequestException)
             {
@@ -65,7 +70,9 @@ namespace RecallWatch.Client.Controllers
             return View(new List<RetailerNoticeViewModel>());
         }
 
+        // ==========================================
         // 2. GET RETAILER NOTICE BY ID
+        // ==========================================
 
         [HttpGet]
         public async Task<IActionResult> Details(int id)
@@ -77,8 +84,10 @@ namespace RecallWatch.Client.Controllers
 
             return View(notice);
         }
-       
+
+        // ==========================================
         // 3. POST - CREATE RETAILER NOTICE
+        // ==========================================
 
         [HttpGet]
         public IActionResult Create()
@@ -127,7 +136,9 @@ namespace RecallWatch.Client.Controllers
             return View(model);
         }
 
+        // ==========================================
         // 4. PUT - REPLACE RETAILER NOTICE
+        // ==========================================
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
@@ -180,9 +191,9 @@ namespace RecallWatch.Client.Controllers
             return View(model);
         }
 
-        
+        // ==========================================
         // 5. PATCH - UPDATE STATUS ONLY
-        
+        // ==========================================
 
         [HttpGet]
         public async Task<IActionResult> Patch(int id)
@@ -253,9 +264,9 @@ namespace RecallWatch.Client.Controllers
             return RedirectToAction(nameof(Patch), new { id });
         }
 
-        
+        // ==========================================
         // 6. DELETE RETAILER NOTICE
-        
+        // ==========================================
 
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
@@ -299,8 +310,9 @@ namespace RecallWatch.Client.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // ==========================================
         // SHARED HELPER METHODS
-       
+        // ==========================================
 
         private async Task<RetailerNoticeViewModel?> FindNoticeAsync(
             int id)
