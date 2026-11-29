@@ -1,0 +1,97 @@
+﻿@model RecallWatch.Client.Models.RetailerNoticeViewModel
+
+@{
+    ViewData["Title"] = "Update Notice Status";
+}
+
+<link rel="stylesheet" href="~/css/recalls.css"
+      asp-append-version="true" />
+
+<div class="rw-page">
+
+    <div class="rw-hero">
+        <div>
+            <span class="rw-eyebrow">
+                NOTICE #@Model.NoticeId
+            </span>
+
+            <h1>Quick Status Update</h1>
+
+            <p>
+                Change the status of this retailer notice without
+                replacing the entire record.
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="rw-alert rw-error">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="rw-panel rw-content rw-form-panel">
+
+        <span class="rw-method">HTTP PATCH</span>
+
+        <h2>@Model.RetailerName</h2>
+
+        <div class="rw-hazard-box">
+            <h3>Current Status</h3>
+            <p>@Model.Status</p>
+        </div>
+
+        <form asp-action="Patch"
+              asp-route-id="@Model.NoticeId"
+              method="post">
+
+            <div class="rw-form-group">
+
+                <label for="status">
+                    Updated Status
+                </label>
+
+                <!-- Values match the seed data. Confirm with the API. -->
+                <select id="status" name="status" required>
+                    @foreach (var option in new[]
+                    {
+                        "Received",
+                        "Acknowledged",
+                        "Removed from Shelves",
+                        "Closed"
+                    })
+                    {
+                        <option value="@option"
+                                selected="@(option == Model.Status)">
+                            @option
+                        </option>
+                    }
+                </select>
+
+                <small>
+                    Only the status will be modified.
+                    All other notice information remains unchanged.
+                </small>
+
+            </div>
+
+            <div class="rw-form-actions">
+
+                <button type="submit"
+                        class="rw-btn rw-primary">
+                    Update Status
+                </button>
+
+                <a asp-action="Index"
+                   class="rw-btn rw-secondary">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
