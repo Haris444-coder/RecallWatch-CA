@@ -1,874 +1,256 @@
-\# RecallWatch CA
-
-
+# RecallWatch CA
 
 Canadian Product Recall and Retailer Compliance Management System
 
+![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-10.0-512BD4) ![SQL Server](https://img.shields.io/badge/SQL_Server-Database-CC2927) ![AWS](https://img.shields.io/badge/AWS-Cloud-FF9900) ![Apigee](https://img.shields.io/badge/Google-Apigee-4285F4) ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED) ![Tests](https://img.shields.io/badge/Postman-51%2F51_Passed-success)
 
+## Project Overview
 
-!\[ASP.NET Core](https://img.shields.io/badge/ASP.NET\_Core-10.0-512BD4)
+RecallWatch CA is a RESTful API and ASP.NET Core MVC application providing retailers and third-party applications with Canadian product recall information and retailer compliance records. Developed for COMP306 — API Engineering and Cloud Computing at Centennial College, Fall 2026.
 
-!\[CSharp](https://img.shields.io/badge/C%23-.NET-239120)
+The service centralizes recall information, supports integration with inventory and e-commerce systems, and demonstrates a retailer workflow for acknowledging recalls and removing affected products from shelves.
 
-!\[SQL Server](https://img.shields.io/badge/SQL\_Server-Database-CC2927)
+## System Architecture
 
-!\[AWS](https://img.shields.io/badge/AWS-Cloud-FF9900)
-
-!\[Apigee](https://img.shields.io/badge/Google-Apigee-4285F4)
-
-!\[Docker](https://img.shields.io/badge/Docker-Containerized-2496ED)
-
-!\[Tests](https://img.shields.io/badge/Postman-51%2F51\_Passed-success)
-
-
-
-\## Project Overview
-
-
-
-RecallWatch CA is a RESTful API and web application designed to provide retailers and third-party applications with access to Canadian product recall information and retailer compliance records.
-
-
-
-The system uses publicly available Government of Canada recall data and provides a structured workflow for retailers to acknowledge product recalls, remove affected products from shelves, and close completed notices.
-
-
-
-This project was developed for COMP306 — API Engineering and Cloud Computing at Centennial College.
-
-
-
-\## Business Purpose
-
-
-
-RecallWatch CA is designed to help organizations:
-
-
-
-\- Access centralized Canadian product recall information.
-
-\- Identify recalled products and associated safety hazards.
-
-\- Integrate recall information into existing business applications.
-
-\- Track retailer responses to product recalls.
-
-\- Improve product safety and regulatory compliance.
-
-\- Reduce the need to maintain independent recall data pipelines.
-
-
-
-Potential API consumers include grocery retailers, e-commerce platforms, inventory management systems, pharmacies and consumer safety applications.
-
-
-
-\## System Architecture
-
-
-
-```text
-
-ASP.NET Core MVC Client
-
-&#x20;         |
-
-&#x20;         | HTTPS + API Key
-
-&#x20;         v
-
-Google Apigee API Gateway
-
-&#x20;         |
-
-&#x20;         v
-
-AWS ECS Fargate
-
-ASP.NET Core REST API
-
-&#x20;         |
-
-&#x20;         | Entity Framework Core
-
-&#x20;         v
-
-Amazon RDS for SQL Server
-
+```mermaid
+flowchart TD
+    A[Local ASP.NET Core MVC Client] -->|HTTPS and API key| B[Google Apigee API Gateway]
+    B --> C[AWS ECS Fargate REST API]
+    C -->|Entity Framework Core| D[Amazon RDS SQL Server]
+    E[Amazon ECR Docker Image] -.-> C
+    F[AWS Systems Manager Parameter Store] -.-> C
 ```
 
+The MVC client runs locally and consumes the cloud API using HttpClient. The REST API is containerized with Docker, stored in Amazon ECR and deployed on ECS Fargate. Apigee validates API keys at the gateway.
 
-
-The API is containerized using Docker, stored in Amazon Elastic Container Registry (ECR), and deployed using Amazon ECS Fargate.
-
-
-
-Google Apigee manages API access and validates API keys. The MVC client consumes the deployed REST API using HttpClient.
-
-
-
-The MVC application runs locally, while the API and database are deployed in the cloud.
-
-
-
-\## Technology Stack
-
-
+## Technology Stack
 
 | Technology | Purpose |
-
 |---|---|
-
-| C# | Application development |
-
-| ASP.NET Core 10 | REST API and MVC client |
-
-| Entity Framework Core | Database access and migrations |
-
-| SQL Server | Relational database |
-
-| AutoMapper | Entity and DTO mapping |
-
+| C# / ASP.NET Core 10 | REST API and MVC client |
+| Entity Framework Core / SQL Server | Persistence and migrations |
+| AutoMapper / DTOs | Request and response mapping |
 | JSON Patch | Partial resource updates |
-
-| Razor Views | Server-rendered frontend |
-
-| HTML and CSS | User interface |
-
-| Docker | API containerization |
-
-| Amazon ECR | Container image registry |
-
-| Amazon ECS Fargate | API hosting |
-
-| Amazon RDS | Cloud database hosting |
-
-| AWS Systems Manager | Database configuration management |
-
-| Google Apigee | API gateway and API key verification |
-
+| Razor, HTML and CSS | User interface |
+| Docker / Amazon ECR / ECS Fargate | API containerization and deployment |
+| Amazon RDS | Cloud database |
+| AWS Systems Manager | Database configuration |
+| Google Apigee | API gateway and developer portal |
 | Swagger / OpenAPI | API documentation |
-
 | Postman | Automated API testing |
+| Git / GitHub | Version control |
 
-| Git and GitHub | Version control and collaboration |
+## Application Features
 
+- **Products:** Browse, view, create, edit, update categories and delete products without associated recalls.
+- **Recalls:** Browse, view, create, edit, update hazards and delete recalls without associated notices.
+- **Retailer Notices:** Browse, view, create, edit, update compliance status and delete notices.
+- Paginated lists with total record counts.
+- Repository and service layers, DTO mapping, input validation and referential integrity.
 
+### Retailer Compliance Workflow
 
-\## Application Features
-
-
-
-\### Products Management
-
-
-
-\- View paginated product records.
-
-\- View individual product details.
-
-\- Register new products.
-
-\- Edit existing product information.
-
-\- Update product categories independently.
-
-\- Delete products without associated recalls.
-
-
-
-\### Recalls Management
-
-
-
-\- View paginated recall records.
-
-\- View individual recall details.
-
-\- Register new product recalls.
-
-\- Update existing recall information.
-
-\- Partially update hazard descriptions.
-
-\- Delete recalls without associated retailer notices.
-
-
-
-\### Retailer Notices Management
-
-
-
-\- View paginated retailer compliance records.
-
-\- View individual retailer notices.
-
-\- Create notices associated with existing recalls.
-
-\- Update retailer information.
-
-\- Manage compliance status transitions.
-
-\- Delete retailer notices.
-
-
-
-\### Retailer Compliance Workflow
-
-
-
-```text
-
-Received
-
-&#x20;   |
-
-&#x20;   v
-
-Acknowledged
-
-&#x20;   |
-
-&#x20;   v
-
-Removed from Shelves
-
-&#x20;   |
-
-&#x20;   v
-
-Closed
-
+```mermaid
+flowchart LR
+    A[Received] --> B[Acknowledged] --> C[Removed from Shelves] --> D[Closed]
 ```
 
+Invalid backward or skipped status transitions return HTTP 409 Conflict.
 
+## Database Design
 
-The API validates status transitions and rejects invalid or backward transitions using HTTP 409 Conflict.
+| Entity | Primary Key | Seeded Records |
+|---|---|---:|
+| Products | ProductId | 30 |
+| Recalls | RecallId | 30 |
+| RetailerNotices | NoticeId | 30 |
+| **Total** | | **90** |
 
-
-
-\## Database Design
-
-
-
-The database contains three related entities:
-
-
-
-| Entity | Records | Primary Key |
-
-|---|---:|---|
-
-| Products | 30 | ProductId |
-
-| Recalls | 30 | RecallId |
-
-| RetailerNotices | 30 | NoticeId |
-
-| Total | 90 | |
-
-
-
-\### Entity Relationships
-
-
-
-```text
-
-Products (1)
-
-&#x20;   |
-
-&#x20;   | One-to-Many
-
-&#x20;   |
-
-Recalls (Many)
-
-&#x20;   |
-
-&#x20;   | One-to-Many
-
-&#x20;   |
-
-RetailerNotices (Many)
-
+```mermaid
+erDiagram
+    PRODUCTS ||--o{ RECALLS : has
+    RECALLS ||--o{ RETAILER_NOTICES : has
 ```
 
+Foreign key constraints prevent deletion of parent records with dependent records.
 
+## Data Source
 
-Foreign key constraints maintain referential integrity and prevent deletion of parent records with dependent records.
+Products and recalls are derived from the [Government of Canada Recalls and Safety Alerts dataset](https://recalls-rappels.canada.ca/sites/default/files/opendata-donneesouvertes/HCRSAMOpenData.csv), published under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
 
+Retailer notices are simulated educational records associated with real recalls. They are not actual retailer responses. Product brand information is derived from available recall information, and recall date values represent the source dataset's last-updated field.
 
+The original dataset, processed CSV files and database seeder are included in the API's SeedData directory.
 
-\## Data Source
+## REST API Endpoints
 
+| Method | Products | Recalls | Retailer Notices |
+|---|---|---|---|
+| GET | `/api/v1/products` | `/api/v1/recalls` | `/api/v1/retailernotices` |
+| GET | `/api/v1/products/{id}` | `/api/v1/recalls/{id}` | `/api/v1/retailernotices/{id}` |
+| POST | `/api/v1/products` | `/api/v1/recalls` | `/api/v1/retailernotices` |
+| PUT | `/api/v1/products/{id}` | `/api/v1/recalls/{id}` | `/api/v1/retailernotices/{id}` |
+| PATCH | `/api/v1/products/{id}` | `/api/v1/recalls/{id}` | `/api/v1/retailernotices/{id}` |
+| DELETE | `/api/v1/products/{id}` | `/api/v1/recalls/{id}` | `/api/v1/retailernotices/{id}` |
 
+**Health check:** `GET /health`
 
-The Products and Recalls datasets are derived from the Government of Canada Recalls and Safety Alerts open dataset.
+Collection endpoints support pagination, for example `GET /api/v1/products?page=1&pageSize=10`, and return total counts through `X-Total-Count`. PUT replaces editable resource information; PATCH uses `application/json-patch+json`.
 
+### HTTP Status Codes
 
-
-Source:
-
-
-
-https://recalls-rappels.canada.ca/sites/default/files/opendata-donneesouvertes/HCRSAMOpenData.csv
-
-
-
-Licence: Open Government Licence – Canada.
-
-
-
-Retailer notice records are simulated for educational and demonstration purposes and are associated with real recall records.
-
-
-
-Product brand information is derived from available recall information. Recall date values are based on the source dataset's last-updated field.
-
-
-
-The original dataset, processed CSV files and database seeding implementation are included in the repository.
-
-
-
-\## REST API Endpoints
-
-
-
-The API contains three resource controllers, each supporting six REST operations.
-
-
-
-\### Products API
-
-
-
-| Method | Endpoint | Description |
-
-|---|---|---|
-
-| GET | /api/v1/products | Retrieve paginated products |
-
-| GET | /api/v1/products/{id} | Retrieve an individual product |
-
-| POST | /api/v1/products | Create a product |
-
-| PUT | /api/v1/products/{id} | Replace product information |
-
-| PATCH | /api/v1/products/{id} | Partially update a product |
-
-| DELETE | /api/v1/products/{id} | Delete a product |
-
-
-
-\### Recalls API
-
-
-
-| Method | Endpoint | Description |
-
-|---|---|---|
-
-| GET | /api/v1/recalls | Retrieve paginated recalls |
-
-| GET | /api/v1/recalls/{id} | Retrieve an individual recall |
-
-| POST | /api/v1/recalls | Create a recall |
-
-| PUT | /api/v1/recalls/{id} | Replace recall information |
-
-| PATCH | /api/v1/recalls/{id} | Partially update a recall |
-
-| DELETE | /api/v1/recalls/{id} | Delete a recall |
-
-
-
-\### Retailer Notices API
-
-
-
-| Method | Endpoint | Description |
-
-|---|---|---|
-
-| GET | /api/v1/retailernotices | Retrieve paginated notices |
-
-| GET | /api/v1/retailernotices/{id} | Retrieve an individual notice |
-
-| POST | /api/v1/retailernotices | Create a retailer notice |
-
-| PUT | /api/v1/retailernotices/{id} | Replace notice information |
-
-| PATCH | /api/v1/retailernotices/{id} | Partially update a notice |
-
-| DELETE | /api/v1/retailernotices/{id} | Delete a notice |
-
-
-
-\### Health Endpoint
-
-
-
-| Method | Endpoint | Description |
-
-|---|---|---|
-
-| GET | /health | Check API availability |
-
-
-
-\### Pagination
-
-
-
-Collection endpoints support page and pageSize query parameters.
-
-
-
-Example:
-
-
-
-```text
-
-GET /api/v1/products?page=1\&pageSize=10
-
-```
-
-
-
-The API provides total record counts using the X-Total-Count response header.
-
-
-
-\## HTTP Status Codes
-
-
-
-| Status Code | Description |
-
+| Status | Meaning |
 |---|---|
-
 | 200 OK | Successful retrieval |
-
-| 201 Created | Successful resource creation |
-
+| 201 Created | Resource created |
 | 204 No Content | Successful update or deletion |
-
 | 400 Bad Request | Invalid input |
-
 | 401 Unauthorized | Missing or invalid gateway API key |
-
-| 404 Not Found | Resource does not exist |
-
+| 404 Not Found | Resource not found |
 | 409 Conflict | Business rule or relationship violation |
 
-
-
-\## Project Structure
-
-
+## Project Structure
 
 ```text
-
 RecallWatch-CA/
-
 ├── RecallWatch/
-
 │   ├── RecallWatch.slnx
-
 │   ├── RecallWatch.Api/
-
 │   │   ├── Controllers/
-
 │   │   ├── Data/
-
 │   │   ├── DTOs/
-
 │   │   ├── Mapping/
-
 │   │   ├── Migrations/
-
 │   │   ├── Models/
-
 │   │   ├── Repositories/
-
 │   │   ├── Services/
-
 │   │   ├── SeedData/
-
 │   │   ├── Dockerfile
-
 │   │   └── Program.cs
-
 │   └── RecallWatch.Client/
-
 │       ├── Controllers/
-
 │       ├── Models/
-
 │       ├── Views/
-
 │       ├── wwwroot/
-
 │       └── Program.cs
-
 ├── Postman/
-
 ├── ecs-task-definition.json
-
 └── README.md
-
 ```
 
+## Getting Started
 
+### Prerequisites
 
-\## Getting Started
+- .NET 10 SDK
+- Visual Studio or Visual Studio Code
+- SQL Server or SQL Server LocalDB for local testing
+- Git and Postman
 
-
-
-\### Prerequisites
-
-
-
-\- .NET 10 SDK
-
-\- Visual Studio or Visual Studio Code
-
-\- SQL Server or SQL Server LocalDB
-
-\- Git
-
-\- Postman
-
-
-
-\### Clone the Repository
-
-
+### Clone and Build
 
 ```bash
-
 git clone https://github.com/Haris444-coder/RecallWatch-CA.git
-
 cd RecallWatch-CA
-
-```
-
-
-
-\### Restore Dependencies
-
-
-
-```bash
-
 dotnet restore RecallWatch/RecallWatch.slnx
-
-```
-
-
-
-\### Build the Solution
-
-
-
-```bash
-
 dotnet build RecallWatch/RecallWatch.slnx
-
 ```
 
+Repository access may be required.
 
+### Initialize the Local Database
 
-\### Initialize the Local Database
-
-
-
-Ensure the API connection string points to an available local SQL Server instance.
-
-
+Ensure the API connection string points to an available local SQL Server instance. Run the seeder against an empty database:
 
 ```bash
-
 dotnet run --project RecallWatch/RecallWatch.Api -- --SeedData=true
-
 ```
 
+The seeder applies migrations and imports the prepared dataset.
 
-
-The database seeding process applies migrations and imports the prepared dataset into an empty database.
-
-
-
-\### Run the Local REST API
-
-
+### Run the Local API
 
 ```bash
-
 dotnet run --project RecallWatch/RecallWatch.Api --launch-profile https
-
 ```
 
+- API: https://localhost:7033
+- Swagger: https://localhost:7033/swagger/index.html
 
+### Run the MVC Client
 
-Local API:
-
-
-
-https://localhost:7033
-
-
-
-Swagger documentation:
-
-
-
-https://localhost:7033/swagger/index.html
-
-
-
-\### Run the MVC Client
-
-
+In another terminal:
 
 ```bash
-
 dotnet run --project RecallWatch/RecallWatch.Client --launch-profile https
-
 ```
 
+Website: https://localhost:7207
 
+For local testing, use `https://localhost:7033/` as the client API base URL and remove any cloud API key override. Existing User Secrets override appsettings values in Development.
 
-Local website:
+## Cloud API Configuration
 
-
-
-https://localhost:7207
-
-
-
-\## Cloud API Configuration
-
-
-
-The MVC client can consume the deployed API through Google Apigee.
-
-
-
-API credentials must be obtained from an authorized project administrator.
-
-
-
-Configure the gateway URL using .NET User Secrets:
-
-
+To connect the MVC client to the deployed API, obtain the gateway URL and authorized API key from a project administrator. Configure the URL using .NET User Secrets, including the trailing slash:
 
 ```bash
-
-dotnet user-secrets set "RecallApi:BaseUrl" "<APIGEE\_BASE\_URL>/" --project RecallWatch/RecallWatch.Client
-
+dotnet user-secrets set "RecallApi:BaseUrl" "<APIGEE_BASE_URL>/" --project RecallWatch/RecallWatch.Client
 ```
 
+Use Visual Studio's Manage User Secrets feature to configure `RecallApi:ApiKey` locally. Never commit actual credentials. The client sends the key using the `x-api-key` HTTP header.
 
+Start only the MVC client when consuming the cloud API. User Secrets are intended for development and are not encrypted storage.
 
-Configure the API key locally using Visual Studio's Manage User Secrets feature or an equivalent secure configuration method.
+### Developer Portal
 
+[RecallWatch CA Developer Portal](https://recallwatch-516107-recallwatchdeveloperportal.apigee.io/)
 
+Cloud resources are maintained for educational demonstration and may become unavailable after project cleanup.
 
-The configuration key is:
-
-
-
-```text
-
-RecallApi:ApiKey
-
-```
-
-
-
-Authenticated requests use the following HTTP header:
-
-
-
-```text
-
-x-api-key
-
-```
-
-
-
-API keys must never be committed to source control.
-
-
-
-\## Developer Portal
-
-
-
-The Apigee developer portal provides API information and documentation for potential API consumers.
-
-
-
-https://recallwatch-516107-recallwatchdeveloperportal.apigee.io/
-
-
-
-Cloud resources are maintained for educational demonstration purposes and may become unavailable after project completion and resource cleanup.
-
-
-
-\## Testing and Verification
-
-
-
-The application was tested locally and against the deployed cloud API.
-
-
+## Testing and Verification
 
 | Test Category | Result |
-
 |---|---|
-
 | Local REST API operations | 18/18 passed |
-
 | Local MVC operations | 18/18 passed |
-
 | Local Postman assertions | 51/51 passed |
-
 | Cloud Postman assertions | 51/51 passed |
-
 | Cloud MVC operations | 18/18 passed |
-
-| API key authentication scenarios | 4/4 passed |
-
-| Frontend pagination | 9/9 pages verified |
-
-| Final database records | 90 |
-
+| Gateway authentication scenarios | 4/4 passed |
+| Final frontend pagination | 9/9 pages verified |
+| Final cloud database records | 90 |
 | Postman test failures | 0 |
 
+Testing included CRUD operations, pagination, input validation, relationship protection, retailer status transitions, valid/invalid/empty/missing API keys, and cleanup of temporary records. Full cloud CRUD testing preceded the final MVC layout and pagination changes; the affected list pages were subsequently verified.
 
+Automated tests: [Complete Postman collection](Postman/RecallWatch-Complete.postman_collection.json).
 
-Testing included:
+## Security and Known Limitations
 
+- Apigee verifies API keys at the gateway.
+- Local client credentials are excluded from source control using .NET User Secrets.
+- Cloud database configuration is managed through AWS Systems Manager Parameter Store.
+- DTOs, validation, service-layer rules and foreign keys protect data integrity.
+- The direct ECS endpoint remains accessible independently of Apigee in the demonstration environment; production deployment should restrict backend access to authorized gateway traffic.
+- Retailer notices are simulated, and Products are ordered by ascending ID.
+- Server-side future-date validation has not been independently verified.
+- The MVC client is run locally; the cloud deployment is educational, not production-grade.
 
+## Team Contributions
 
-\- Resource creation, retrieval, updating and deletion.
-
-\- Full and partial resource updates.
-
-\- Pagination.
-
-\- Input validation.
-
-\- Foreign key relationship protection.
-
-\- Retailer compliance status validation.
-
-\- Valid, invalid, empty and missing API key requests.
-
-\- Temporary test record cleanup.
-
-
-
-The complete automated Postman collection is available at:
-
-
-
-```text
-
-Postman/RecallWatch-Complete.postman\_collection.json
-
-```
-
-
-
-\## Security
-
-
-
-The project implements the following security practices:
-
-
-
-\- API key verification through Google Apigee.
-
-\- Local development credentials stored using .NET User Secrets.
-
-\- Database connection configuration through AWS Systems Manager.
-
-\- DTO-based request and response models.
-
-\- Input validation and business rule enforcement.
-
-\- Foreign key constraints and protected resource deletion.
-
-\- API key exclusion from source control.
-
-
-
-\### Known Limitations
-
-
-
-\- The MVC client is hosted locally for demonstration purposes.
-
-\- Retailer notices contain simulated educational data.
-
-\- The direct ECS API endpoint remains accessible independently of Apigee in the demonstration environment.
-
-\- Product records are ordered by ascending Product ID.
-
-\- The cloud deployment is intended for educational demonstration rather than production use.
-
-
-
-\## Team Contributions
-
-
-
-| Team Member | Primary Contributions |
-
+| Member | Primary Contributions |
 |---|---|
+| Haris Maleji | REST API development, database integration, MVC development, automated testing, GitHub integration and cloud testing |
+| Ean | AWS RDS, Docker, ECR, ECS Fargate, Apigee and cloud infrastructure |
+| Parineet | MVC frontend, dashboard, styling, pagination improvements and project documentation |
 
-| Haris Maleji | REST API development, database integration, MVC development, automated testing, GitHub integration and cloud integration testing |
+## Academic Information
 
-| Ean | AWS RDS, Docker, Amazon ECR, ECS Fargate, Google Apigee deployment and cloud infrastructure |
+**Institution:** Centennial College  
+**Course:** COMP306 — API Engineering and Cloud Computing  
+**Semester:** Fall 2026  
+**Project:** Group RESTful API and Cloud Deployment Project
 
-| Parineet | MVC frontend development, dashboard, styling, pagination improvements and project documentation |
+## Disclaimer
 
-
-
-\## Academic Information
-
-
-
-Institution: Centennial College
-
-
-
-Course: COMP306 — API Engineering and Cloud Computing
-
-
-
-Project: Group RESTful API and Cloud Deployment Project
-
-
-
-Semester: Fall 2026
-
-
-
-\## Disclaimer
-
-
-
-RecallWatch CA was developed for educational purposes. It is not an official Government of Canada service and should not be used as a substitute for official product safety and recall information.
-
+RecallWatch CA is an educational project, not an official Government of Canada service. It should not replace official product safety or recall information.
